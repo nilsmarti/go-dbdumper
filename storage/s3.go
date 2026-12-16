@@ -94,7 +94,10 @@ func (s *S3Client) UploadBackup(ctx context.Context, reader io.Reader, dbName, d
 	objName := fmt.Sprintf("%s/%s-%s-%s%s", s.prefix, dbName, dbType, timestamp, suffix)
 
 	// Build upload options, including Object Lock retention if configured.
-	opts := minio.PutObjectOptions{ContentType: "application/octet-stream"}
+	opts := minio.PutObjectOptions{
+		ContentType:    "application/octet-stream",
+		SendContentMd5: true,
+	}
 	if s.objectLockMode != "" {
 		retainUntil := time.Now().UTC().Add(time.Duration(s.objectLockRetainDays) * 24 * time.Hour)
 		opts.Mode = minio.RetentionMode(s.objectLockMode)
